@@ -1,0 +1,10 @@
+{
+	"autodeskProduct":	"Fusion",
+	"type":	"script",
+	"author":	"IoT Finpro Mars Rover Team",
+	"description":	{
+		"":	"Builds the complete modular 6WD 4WS Rocker-Bogie Mars Rover + 20x20cm Floating Helipad + 2-Axis Pan/Tilt Mastcam-Z from rover_design.md"
+	},
+	"supportedOS":	"windows|mac",
+	"editEnabled":	true
+}
