@@ -15,7 +15,9 @@
 ---
 
 ## 2. Key Workspace Files
-* `PROJECT_MASTER.md` — Comprehensive engineering master document explaining the entire Rover + Autonomous Drone system end-to-end (architecture, mechanics, electronics, control theory, FreeRTOS, safety, and verification).
+* `ROVER_SOFTWARE_AND_ELECTRONICS_GUIDE.md` — Active step-by-step electronics wiring, PlatformIO (`pio`) upload, Blynk RC dashboard, and live progress tracker (`~72%` Rover Electronics & Software complete).
+* `IOT8-MarsRover-Ingenuity/` — Live cloned firmware repository (`https://github.com/issdev21/IOT8-MarsRover-Ingenuity`) containing all 4 ESP32 node firmwares (`Rover_ESP32_1_Drive_Blynk`, `Rover_ESP32_2_IR_Homing`, `Rover_ESP32_CAM_Mastcam`, `Drone_ESP32_C3_FCU`), bench tests (`IR_Calibration_Test`, `Rover_Motor_Servo_Test`), and our verified multi-env `platformio.ini` + `pio_src/` wrappers.
+* `MarsRover_Rev3_Assembly_Manual.pdf` — 16-page visual LEGO-style Rev 3 assembly manual (synced to 14 Dec `MarsRover_Rev3.f3d` with single-piece integrated steering top caps, 2-axis 4-bearing differential bar, and `40 × 44 × 112 mm` Front-Right PVC mast column).
 * `rover_design.md` — Full CAD-ready master specification of the Mars Rover (Micro Sawppy Beta 3-inspired rocker-bogie, 4-corner `SG90` steering, `623ZZ` bearings, 2-piece `160 × 240 × 70 mm` chassis, `20 mm` raised floating helipad, Pan/Tilt Mastcam-Z, 2S 18650 + dual `LM2596` power tree, and 2-ESP32 pinouts).
 * `landing_mechanism.md` — Full locked specification of the autonomous landing system (flight profile, 1 kHz Goertzel IR homing, S-curve / slew-rate / PD-brake controls, FreeRTOS task mapping, edge cases, verification checklist).
 * `CAD/Exports/MarsRover_Rev3.f3d` & `.step` — **Active Rev 3 CAD assembly** (color-coded: Brown = `3 mm` PVC Foam Board, Teal/Blue = 3D-printed bolt/bearing reinforcement plates & flat-sheet helipad hinge leaves, Grey = 3D-printed mechanical parts & required M3/M2 screws, Red = hot-glue/Velcro contact zones).
@@ -73,28 +75,20 @@
 
 ---
 
-## 5. Current Build Status & Tooling (As of 2 Dec 2026 — 4.5 Days to Deadline!)
-* **Fusion 360 Live MCP (`fusion360`):** Installed (`shinobi81/fusion360-mcp-server v0.10.0`) and verified live.
-* **Rover CAD (`CAD/Exports/MarsRover_Rev3.f3d` — Rev 3 Hybrid Complete):**
-  * **3 mm PVC Foam Board (Brown — NOT 3D-printed):** Empty `160 × 240 × 70 mm` chassis box (`01`+`02`, internal cradles & battery hatch removed), 100% flat `200 × 200 mm` helipad (`08`), and `120 mm` mast column (`10a`).
-  * **3D-Printed PETG (`CAD/PrintFiles_Rev3/` — Prusa MINI ready):** `27` unique STLs/G-codes (`36` pieces, **`45h 34m`**, **`546.9 g` IndoCart PETG Basic**, cut in half from Rev 2's `89h 46m / 1,150.6 g`). Includes `11a`–`11g` bolt-on bearing/hinge reinforcement plates.
-  * **Fastener Cleanup:** `30` non-critical screws removed and replaced with `97_Hot_Glue_Zones_DO_NOT_PRINT` (Red visual guide); all load-bearing axles, bearings, TT motor bolts, and steering SG90 screws remain real M3/M2 hardware.
-  * **1:1 Physical Fit Verification:** Verified against Adafruit #3777 TT motor STEP, FreeCAD SG90 + horn STEPs, and physical ESP32-CAM (`40 × 27.5 × 23 mm` — note `27.8 mm` cavity height is snug at `+0.3 mm`, light sanding if needed).
-* **Procurement & Parts Decisions:**
-  * Ordered/locked: `2× 18650 2000 mAh 5C` high-drain cells, `2S` series holder, `2×` bare `LM2596` bucks, `6×` Starlectric 5 mm 940 nm IR LED + black photodiode pairs, `VL53L0X V2` I²C sensor, `Ø66 mm` TT wheels, `Omron V-156-1C25` roller switch, **`3 mm` PVC Foam Board (`40 × 60 cm`)**.
+## 5. Current Build Status & Tooling (Updated 19 Dec 2026)
+* **Mechanical Build (Rev 3 Hybrid — Complete ✅):**
+  * `3 mm` PVC Foam Board chassis (`160 × 240 × 70 mm`), `200 × 200 mm` floating helipad, `40 × 44 × 112 mm` Front-Right mast column, PETG rocker-bogie + 2-axis 4-bearing differential bar + 6× TT motors & wheels assembled.
+* **Rover Electronics & Software (`~72%` Complete — see `ROVER_SOFTWARE_AND_ELECTRONICS_GUIDE.md`):**
+  * **Done ✅:** Phase 1 Power Tree (`2S 18650` + DC Barrel Jack adapter + `KCD1-101` + `L298N` + dual `LM2596` tuned to `5.00 V`); Phase 2 `6×` TT motors wired & spin-verified; Phase 3 green perfboard (`Row 15` `SERVO 5V`, `Row 11` `LOGIC 5V`, `Row 7` `COMMON GND` beep-verified) + `NodeMCU ESP-32S #1` + `6× SG90`; Phase 4 `NodeMCU ESP-32S #2` + `4×` 940 nm IR photodiodes (`4.7 kΩ`) + `Omron V-156-1C25` touchdown switch + UART (`P23↔P23`, `P13↔P13`).
+  * **Software & PlatformIO Ready ✅:** Live repo `IOT8-MarsRover-Ingenuity/` configured with `platformio.ini` (`rover_esp32_1`, `rover_esp32_2`, `rover_cam`, `bench_ir_cal`, `bench_motor_servo`) — `rover_esp32_1`, `rover_esp32_2`, and `bench_ir_cal` all verified **0 compile errors**! Blynk Template (`TMPL6NDr72_wn` — `Mars Rover Ingenuity`) and Auth Token already inserted into `Rover_ESP32_1_Drive_Blynk.ino`.
+  * **Practicum Module Compliance Verified (`7 / 6` required):** Modules **1, 2, 3, 4, 5, 7, 9** all verified in live firmware; Rover uses only ESP32 built-ins + `BlynkSimpleEsp32.h` (note: Drone uses `<VL53L0X.h>`).
 
-## 6. Immediate Next Steps (2–6 Dec 2026)
-1. **3D Printing (Prusa MINI — `CAD/PrintFiles_Rev3/`):**
-   * **Phase 1 Test-Fit (`~2h`, `27 g`):** Print 1× `06a` + `06g` + `06c` first to verify TT motor, `623ZZ`, and SG90 horn fit.
-   * **Phase 2 Chassis Unblock (`~3h`, `31 g`):** Print `11a/11b` Rocker Boss Plates, `11c` Diff Backing, `11f` (2×) Helipad Hinge Leaves (`11d/11e/11g` optional if gluing).
-   * **Phase 3–4:** Overnight print `04a/04b` Rocker Arms & `05a/05b` Bogie Arms, then remaining knuckles, diff bar, standoffs, and Mastcam head (`10b/c/d`).
-2. **PVC Foam Board Build (In Parallel):** Cut & glue `160 × 240 × 70 mm` box, `200 × 200 mm` flat helipad, and `120 mm` square mast tube from `3 mm` PVC Foam Board.
-3. **Bench Verification (Before Flight):**
-   * Tune both bare `LM2596` bucks to `5.00 V` unloaded via multimeter.
-   * Verify room-only photodiode ADC baseline `< 1800` and 1 kHz Goertzel tracking from 70–80 cm with the 940 nm LED + NPN booster.
-   * Flash `ESP32-CAM` MJPEG stream & confirm retrofitted drone mass **≤ 65 g**.
-4. **Firmware Implementation (`Firmware/`) & End-to-End Demo:**
-   * `Rover ESP32 #1` FreeRTOS code (Blynk RC, `L298N` 200–500 Hz PWM, 4-corner steering + 2-axis Mastcam-Z `ledcWrite`, UART sync).
-   * `Rover ESP32 #2` FreeRTOS code (4× ADC1 Goertzel homing, `GPIO 25` `V-156-1C25` Touchdown ISR, Drone ESP-NOW/UDP comms).
-   * `Drone ESP32-C3` code (`VL53L0X` S-curve altitude PID with `~14 cm` deck offset, 1 kHz IR PWM, 500 ms comms watchdog).
-   * Tethered hover/descent test → full autonomous end-to-end landing test → GitHub repo & PDF report before **6 Dec 23:59 WIB**.
+## 6. Immediate Next Steps (In Exact Order)
+1. **Finish Rover Software & Live RC Test (Right Now!):**
+   * Enter 2.4 GHz Wi-Fi/hotspot credentials in `IOT8-MarsRover-Ingenuity/Firmware/Rover_ESP32_1_Drive_Blynk/RoverDriveConfig.h`.
+   * Upload `rover_esp32_1` via PlatformIO → verify Blynk Online, 6WD drive, 4WS steering, 360° Point-Turn, and Mastcam Pan/Tilt!
+   * Upload `bench_ir_cal` to `ESP32 #2` → verify 4× IR baseline `< 1800` & `GPIO 25` Omron ISR → upload `rover_esp32_2`.
+2. **Finish `ESP32-CAM` & Chassis Mounting (Phase 5 & 6):**
+   * Flash `rover_cam`, verify live MJPEG stream, mount in Mastcam-Z head, and secure all boards/battery inside the PVC box.
+3. **Drone Retrofit & Autonomous Landing Integration:**
+   * Solder `VL53L0X` + `940 nm` IR LED NPN booster onto `Drone ESP32-C3` (verify `≤ 65 g`), flash `Drone_ESP32_C3_FCU`, pair ESP-NOW MAC with `ESP32 #2`, run `CAL` IR center calibration, tethered flight test, and full autonomous Face-to-Face landing!
