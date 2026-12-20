@@ -6,30 +6,30 @@
 
 ---
 
-## 📊 Live Progress Dashboard (Updated 19 Dec 2026)
+## 📊 Live Progress Dashboard (Updated 20 Dec 2026)
 
-### **Rover Electronics & Software Progress: `~72%` Complete**
-*(Full Project including Drone Retrofit & Autonomous Landing: `~55%` Complete)*
+### **Rover Electronics & Software Progress: `~82%` Complete**
+*(Full Project including Drone Retrofit & Autonomous Landing: `~62%` Complete)*
 
 | Phase | Scope | Status | Progress |
 | :--- | :--- | :---: | :---: |
-| **Phase 1** | Power Tree (`2S 18650` + DC Barrel Jack + `KCD1-101` + `L298N` + Dual `LM2596` tuned to `5.00 V`) | ✅ Done | **100%** |
-| **Phase 2** | `6×` Yellow TT Motors wired to `L298N OUT1–OUT4` & spin-direction verified | ✅ Done | **100%** |
-| **Phase 3** | Green Perfboard (`Row 15`, `Row 11`, `Row 7` beep-verified) + `ESP32 #1` + `6× SG90` | ✅ Done | **100%** |
+| **Phase 1** | Power Tree (`2S 18650` + DC Barrel Jack + `KCD1-101` + `L298N` + Dual `LM2596`) | ✅ Done | **100%** |
+| **Phase 2** | `6×` Yellow TT Motors wired to `L298N OUT1–OUT4` & spin-verified (`bench_wheel_seq`) | ✅ Done | **100%** |
+| **Phase 3** | Green Perfboard (`Row 15`, `Row 11`, `Row 7` beep-verified) + `ESP32 #1` + `6× SG90` verified (`bench_servo_test`) | ✅ Done | **100%** |
 | **Phase 4** | `ESP32 #2` + `4×` 940 nm IR Photodiodes (`4.7 kΩ`) + Omron `V-156-1C25` + UART | ✅ Done | **100%** |
-| **Phase 5** | `ESP32-CAM` Mastcam-Z (`Rover_ESP32_CAM_Mastcam`) flash, test & mount | ⏳ Pending | **0%** |
+| **Phase 5** | `ESP32-CAM` Mastcam-Z (`rover_cam`) flash, test & mount *(Wi-Fi credentials already set!)* | ⏳ Pending | **0%** |
 | **Phase 6** | Neatly mount battery (Velcro) & boards (foam tape) inside PVC chassis box | ⏳ Pending | **0%** |
-| **Phase 7** | PlatformIO (`pio`) + Blynk Template/Token + Upload `ESP32 #1` & `#2` + Live RC Test | 🔄 **In Progress** | **50%** |
+| **Phase 7** | PlatformIO (`pio`) + Blynk Live RC + Anti-Brownout Tuning | 🔄 **In Progress** | **75%** |
 
 ### 🔥 What We Are Doing RIGHT NOW
-1. **Blynk Template & Auth Token** (`TMPL6NDr72_wn` / `Mars Rover Ingenuity`) are already inserted into [Rover_ESP32_1_Drive_Blynk.ino](file:///d:/College-Files/5th-term/IoT/Finpro/IOT8-MarsRover-Ingenuity/Firmware/Rover_ESP32_1_Drive_Blynk/Rover_ESP32_1_Drive_Blynk.ino).
-2. **PlatformIO (`platformio.ini`)** is set up and verified **0 compile errors** for `rover_esp32_1`, `rover_esp32_2`, and `bench_ir_cal`!
-3. **Immediate Next Action:** Enter your **2.4 GHz Wi-Fi / hotspot SSID & password** in [RoverDriveConfig.h](file:///d:/College-Files/5th-term/IoT/Finpro/IOT8-MarsRover-Ingenuity/Firmware/Rover_ESP32_1_Drive_Blynk/RoverDriveConfig.h#L23-L24), upload `rover_esp32_1` to **`ESP32 #1`** via PlatformIO, and run the **first live Blynk RC test**!
+1. **Verified Working ✅:** All `6×` TT motors, all `6×` `SG90` servos, and live **Blynk IoT** control (`TMPL6NDr72_wn` on `Redmi Note 13` 2.4 GHz WPA2 hotspot) are **working**! *(Fixed a dead bottom-right `GND` header pin on the NodeMCU ESP-32S clone by moving `ESP1 GND` to a USB-shell beep-verified `GND` pin.)*
+2. **Anti-Brownout Firmware Compiled ✅:** `rover_esp32_1` is updated & compiled (`0 errors`) with `WiFi.setSleep(false)`, change-driven `2000 ms` telemetry, `75%` max motor PWM, smooth servo slew (`4°/20 ms`), and turn throttle scaling (`0.72`).
+3. **Immediate Next Action:** Upload the updated `rover_esp32_1` (`--upload-port COM4`), charge `2S 18650` to `8.2–8.4 V`, add a `470–1000 µF` cap across **Row `11` (`+`) & Row `7` (`-`)**, and tune **`BUCK #2`** to **`5.15 V`** → confirm rock-solid driving + turning on battery!
 
 ### 🗺️ Remainder of Work to Finish the Entire Project
-1. **Rover Software & RC Test (~28% remaining on Rover):**
-   * Enter 2.4 GHz Wi-Fi credentials → upload `rover_esp32_1` (`ESP32 #1`) → test 6WD, 4WS, 360° Point-Turn, and Mastcam Pan/Tilt from Blynk phone app.
-   * Upload `bench_ir_cal` → verify 4× IR photodiodes (`< 1800` room baseline) & Omron `GPIO 25` touchdown ISR → upload `rover_esp32_2` (`ESP32 #2`).
+1. **Rover Finalization (~18% remaining on Rover):**
+   * Upload anti-brownout `rover_esp32_1` + apply `8.4 V` charge / `470–1000 µF` cap / `5.15 V` `BUCK #2` → floor drive test!
+   * Run `bench_ir_cal` on `ESP32 #2` to verify 4× IR baseline `< 1800` & `GPIO 25` Omron ISR.
    * Flash & mount **`ESP32-CAM`** (`rover_cam`) inside Mastcam-Z head (Phase 5).
    * Stick down all boards & battery cleanly inside the PVC box (Phase 6).
 2. **Drone Retrofit & Autonomous Landing (Final Integration):**
@@ -94,11 +94,11 @@ Course requirement: **≥ 6 practicum modules** applied + FreeRTOS + multi-devic
 
 ### Phase 7 — PlatformIO, Blynk IoT & Full RC Test 🔄
 - [x] **Step 7.1a:** Blynk Template (`TMPL6NDr72_wn` — `Mars Rover Ingenuity`) & Auth Token inserted into firmware
-- [x] **Step 7.1b:** PlatformIO `platformio.ini` configured & verified **0 error** build (`rover_esp32_1`, `rover_esp32_2`, `bench_ir_cal`)
-- [ ] **Step 7.2:** Phone app widgets (`V0`–`V7`) created & 2.4 GHz Wi-Fi SSID/Pass entered in `RoverDriveConfig.h`
-- [ ] **Step 7.3:** `ESP32 #1` uploaded (`rover_esp32_1`) & **Online** in Blynk
-- [ ] **Step 7.4:** `ESP32 #2` bench-tested (`bench_ir_cal`) & uploaded (`rover_esp32_2`)
-- [ ] **Step 7.5:** Wheels-off-desk test & floor drive test passed!
+- [x] **Step 7.1b:** PlatformIO `platformio.ini` configured (7 envs including `bench_wheel_seq` & `bench_servo_test`, 0 errors)
+- [x] **Step 7.2:** Phone app widgets (`V0`–`V7`) created & `Redmi Note 13` (2.4 GHz WPA2) configured in `RoverDriveConfig.h` & `CamPinConfig.h`
+- [x] **Step 7.3:** `ESP32 #1` uploaded & verified **Online** in Blynk (all 6 motors + all 6 servos working!)
+- [ ] **Step 7.4:** Upload anti-brownout `rover_esp32_1` + apply `8.4 V` charge / `470–1000 µF` cap / `5.15 V` `BUCK #2`; verify `bench_ir_cal` on `ESP32 #2`
+- [ ] **Step 7.5:** Full floor drive test (6WD + 4WS turns) with zero brownouts!
 
 ---
 
