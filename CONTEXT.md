@@ -15,7 +15,7 @@
 ---
 
 ## 2. Key Workspace Files
-* `ROVER_SOFTWARE_AND_ELECTRONICS_GUIDE.md` — Active step-by-step electronics wiring, PlatformIO (`pio`) upload, Blynk RC dashboard, and live progress tracker (`~72%` Rover Electronics & Software complete).
+* `ROVER_SOFTWARE_AND_ELECTRONICS_GUIDE.md` — Active step-by-step electronics wiring, PlatformIO (`pio`) upload, Blynk RC dashboard, and live progress tracker (`~85%` Rover Electronics & Software complete).
 * `IOT8-MarsRover-Ingenuity/` — Live cloned firmware repository (`https://github.com/issdev21/IOT8-MarsRover-Ingenuity`) containing all 4 ESP32 node firmwares (`Rover_ESP32_1_Drive_Blynk`, `Rover_ESP32_2_IR_Homing`, `Rover_ESP32_CAM_Mastcam`, `Drone_ESP32_C3_FCU`), bench tests (`IR_Calibration_Test`, `Rover_Motor_Servo_Test`), and our verified multi-env `platformio.ini` + `pio_src/` wrappers.
 * `MarsRover_Rev3_Assembly_Manual.pdf` — 16-page visual LEGO-style Rev 3 assembly manual (synced to 14 Dec `MarsRover_Rev3.f3d` with single-piece integrated steering top caps, 2-axis 4-bearing differential bar, and `40 × 44 × 112 mm` Front-Right PVC mast column).
 * `rover_design.md` — Full CAD-ready master specification of the Mars Rover (Micro Sawppy Beta 3-inspired rocker-bogie, 4-corner `SG90` steering, `623ZZ` bearings, 2-piece `160 × 240 × 70 mm` chassis, `20 mm` raised floating helipad, Pan/Tilt Mastcam-Z, 2S 18650 + dual `LM2596` power tree, and 2-ESP32 pinouts).
@@ -75,24 +75,34 @@
 
 ---
 
-## 5. Current Build Status & Tooling (Updated 20 Dec 2026)
+## 5. Current Build Status & Tooling (Updated 21 Dec 2026)
 * **Mechanical Build (Rev 3 Hybrid — Complete ✅):**
   * `3 mm` PVC Foam Board chassis (`160 × 240 × 70 mm`), `200 × 200 mm` floating helipad, `40 × 44 × 112 mm` Front-Right mast column, PETG rocker-bogie + 2-axis 4-bearing differential bar + 6× TT motors & wheels assembled.
-* **Rover Electronics & Software (`~82%` Complete — see `ROVER_SOFTWARE_AND_ELECTRONICS_GUIDE.md`):**
-  * **Done ✅:** Phase 1 Power Tree (`2S 18650` + DC Barrel Jack adapter + `KCD1-101` + `L298N` + dual `LM2596`); Phase 2 `6×` TT motors wired & spin-verified; Phase 3 green perfboard (`Row 15` `SERVO 5V`, `Row 11` `LOGIC 5V`, `Row 7` `COMMON GND` beep-verified) + `NodeMCU ESP-32S #1` + `6× SG90` all verified working; Phase 4 `NodeMCU ESP-32S #2` + `4×` 940 nm IR photodiodes (`4.7 kΩ`) + `Omron V-156-1C25` touchdown switch + UART (`P23↔P23`, `P13↔P13`).
-  * **Live Blynk RC & Bench Tests Verified ✅:** Both `ESP32 #1` and `ESP32 #2` flashed; all `6×` TT motors (`bench_wheel_seq`), all `6×` `SG90` servos (`bench_servo_test`), and live **Blynk IoT** (`TMPL6NDr72_wn` / `Redmi Note 13` 2.4 GHz WPA2 hotspot) verified working smoothly!
-  * **Critical Hardware/Software Lessons Learned & Fixed:**
-    1. **NodeMCU ESP-32S Dead `GND` Pin:** The bottom-right pin labeled `GND` next to `5V` on the 38-pin clone was disconnected internally (caused `-1.5 V` offset); moved `ESP1 GND` to a USB-shell beep-verified `GND` pin (always verify `GND` continuity to USB shell on clones!).
-    2. **Anti-Brownout & Anti-Flood Firmware Applied (`rover_esp32_1` compiled 0 errors):** Added `WiFi.setSleep(false)`, change-driven `2000 ms` Blynk telemetry (eliminates flood-kick), `MOTOR_MAX_SPEED_NORM = 0.75`, `MOTOR_SLEW_STEP = 0.08`, `SERVO_SLEW_STEP_DEG = 4.0°/20 ms`, and `TURN_THROTTLE_SCALE = 0.72` to prevent simultaneous 6-motor + 4-servo turn brownouts.
-    3. **PlatformIO (`IOT8-MarsRover-Ingenuity/platformio.ini`):** 7 verified environments (`rover_esp32_1`, `rover_esp32_2`, `rover_cam`, `bench_ir_cal`, `bench_motor_servo`, `bench_wheel_seq`, `bench_servo_test`). Note: always pass `--upload-port COM4` (to avoid Windows Bluetooth `COM15`/`COM16`) and hold `BOOT` during `Connecting...`.
-  * **Practicum Module Compliance Verified (`7 / 6` required):** Modules **1, 2, 3, 4, 5, 7, 9** all verified in live firmware; Rover uses only ESP32 built-ins + `BlynkSimpleEsp32.h` (note: Drone uses `<VL53L0X.h>`).
+* **Rover Electronics & Software (`~85%` Complete — see `ROVER_SOFTWARE_AND_ELECTRONICS_GUIDE.md`):**
+  * **Done ✅:** Phase 1 Power Tree (`2S 18650` + DC Barrel Jack adapter + `KCD1-101` + `L298N` + dual `LM2596`); Phase 2 `6×` TT motors wired & spin-verified; Phase 3 green perfboard (`Row 15` `SERVO 5V`, `Row 11` `LOGIC 5V`, `Row 7` `COMMON GND` beep-verified) + `NodeMCU ESP-32S #1` (`MAC 68:09:47:4c:a8:54`) + `6× SG90` all verified working; Phase 4 `NodeMCU ESP-32S #2` (`MAC 68:09:47:4c:a8:8c`) + `4×` 940 nm IR photodiodes (`4.7 kΩ`) + `Omron V-156-1C25` touchdown switch (`GPIO 25`) + UART (`P23↔P23`, `P13↔P13`) all bench-verified (`bench_ir_cal` passed) and flashed with final `rover_esp32_2`.
+  * **Live Blynk RC & Multi-WiFi Verified ✅:**
+    * Credentials moved to gitignored **`Firmware/Shared/Secrets.h`** (copy from `Firmware/Shared/Secrets.example.h` on any new laptop before uploading!). Supports `SECRET_WIFI_SSID` plus optional `SECRET_WIFI_SSID_2` and `SECRET_WIFI_SSID_3`.
+    * **Multi-WiFi (`<WiFiMulti.h>`) + Indonesia Regulatory Domain (`"ID"`, Channel 1–13 via `esp_wifi_set_country`)** implemented on BOTH `rover_esp32_1` and `rover_cam` (fixes Android hotspots like `HikariAkiraaa` auto-hopping to Channel 12/13, which default US/FCC ESP32 firmware cannot see!).
+    * `ESP32 #1` verified live on `HikariAkiraaa` (Ch 6) & `Redmi Note 13` (Ch 6) → `blynk.cloud:80` `Ready (ping: 40 ms)` with zero crashes (`WiFi.persistent(false)` + `WiFi.setSleep(false)` + change-driven `2000 ms` telemetry).
+  * **Critical Hardware Findings & Fixes (19–20 Dec Bench Testing):**
+    1. **Dead `GND` Pin on 38-pin NodeMCU ESP-32S Clone:** The bottom-right pin labeled `GND` next to `5V`/`SD3` on this clone is internally disconnected; `ESP1 GND` was moved to a USB-shell beep-verified `GND` pin (always verify `GND` continuity to USB metal shell on clones!).
+    2. **Dead `L298N` Onboard 5V Regulator (`78M05`):** Measured `-0.5 V` at `L298N +5V`; **fixed** by removing the `5V-EN` jumper and wiring `L298N +5V` screw terminal directly from perfboard **Row `11` (`BUCK #2` 5 V)**.
+    3. **`BUCK #2` Already Tuned to `5.155 V`:** Measured unloaded at Row `11` (`+`) vs Row `7` (`-`).
+    4. **Root Cause of Battery-Only (`VIN`) Motor Buzz & 5-Second ESP32 Brownout Reset Found (20 Dec):** Motors spin cleanly when `ESP32 #1` runs on USB (`5V` unplugged) + battery ON, but stalled/buzzed after ~1 s and rebooted `ESP32 #1` (5 s unresponsive) when running on `VIN` (`Row 11`). Measuring the two `18650` cells separately revealed an **unbalanced/dead cell: Cell 1 = `4.0 V`, Cell 2 = `3.1 V` (empty/dead even after 2 h charging!)**. Under 6-motor load, the `3.1 V` cell collapsed to `~1.5–2 V` → pack dropped below `6 V` → `LM2596` (`BUCK #2`) dropped out → `ESP32 #1` brownout reset. **Must replace or properly charge Cell 2 so BOTH cells read `4.1–4.2 V` (`8.2–8.4 V` total)!**
+    5. **Anti-Brownout PWM Note (`MOTOR_MAX_SPEED_NORM`):** Repo default is `0.75f` (`TURN_THROTTLE_SCALE = 0.72f`, `MOTOR_SLEW_STEP = 0.08f`, `SERVO_SLEW_STEP_DEG = 4.0°/20 ms`), calibrated for a **fully charged `8.2–8.4 V` 2S pack**. If tested on a weak pack (`~7.2–7.4 V`), 75% PWM after L298N's ~2.2 V drop leaves only ~3.7 V at the TT motors (insufficient starting torque → buzzing); fix the battery to `8.2–8.4 V` first, or raise `MOTOR_MAX_SPEED_NORM` (`0.85–1.0f`) in `RoverDriveConfig.h` if needed.
+    6. **Safe Bench-Debug Setup & Rover-Only Load Saving:** You can keep USB connected to `ESP32 #1` while running motors/servos from the battery (`Switch ON`) **ONLY IF `ESP32 #1`'s `5V (VIN)` wire is UNPLUGGED from Row `11`** (keep `GND` connected to Row `7`). For Rover-only demo (drone deferred/optional), unplugging `ESP32 #2`'s `5V` wire from Row `11` saves ~120 mA on `BUCK #2` with zero impact on Rover driving, 4WS steering, Mastcam, or Blynk.
+    7. **PlatformIO (`IOT8-MarsRover-Ingenuity/platformio.ini`):** 7 verified environments (`rover_esp32_1`, `rover_esp32_2`, `rover_cam`, `bench_ir_cal`, `bench_motor_servo`, `bench_wheel_seq`, `bench_servo_test`). Always pass `--upload-port COMx` to skip Bluetooth COM ports. *(If an ESP32 clone ever crashes with `0x105` / `IllegalInstruction` / `ffffffff`, add `board_build.flash_mode = dout` + `board_build.f_flash = 40000000L` and run chip erase once.)*
+  * **Practicum Module Compliance Verified (`7 / 6` required):** Modules **1, 2, 3, 4, 5, 7, 9** all verified in live firmware; Rover uses only ESP32 built-ins (`WiFiMulti.h`, `esp_wifi.h`, `ledc`, etc.) + `BlynkSimpleEsp32.h` (note: Drone uses `<VL53L0X.h>`).
 
-## 6. Immediate Next Steps (In Exact Order)
-1. **Finish Rover Anti-Brownout Verification (Right Now!):**
-   * Upload the newly compiled anti-brownout `rover_esp32_1` to `ESP32 #1` (`--upload-port COM4`).
-   * Apply Hardware Fix #2: charge `2S 18650` cells to full `8.2–8.4 V`, solder a `470–1000 µF` electrolytic cap across **Row `11` (`+`) & Row `7` (`-`)**, and tune **`BUCK #2`** to **`5.15 V`** unloaded → verify zero brownouts during simultaneous 6WD + 4WS turns on the floor!
-   * Run `bench_ir_cal` on `ESP32 #2` to verify 4× IR baseline `< 1800` & `GPIO 25` Omron ISR, then ensure `rover_esp32_2` is flashed.
-2. **Finish `ESP32-CAM` & Chassis Mounting (Phase 5 & 6):**
-   * Flash `rover_cam` (`Redmi Note 13` credentials already set in `CamPinConfig.h`), verify live MJPEG stream, mount in Mastcam-Z head, and secure all boards/battery inside the PVC box.
-3. **Drone Retrofit & Autonomous Landing Integration:**
+## 6. Immediate Next Steps (Lab Demo Day — 21 Dec 2026)
+1. **Fix `2S 18650` Pack (`8.2–8.4 V`) & Verify Rover on Battery (`VIN`):**
+   * Replace or properly charge the weak `3.1 V` `18650` cell so **BOTH cells measure `4.1–4.2 V`** (`8.2–8.4 V` total).
+   * Confirm `470–1000 µF` electrolytic capacitor (`10 V+`) is installed across **Row `11` (`+`) & Row `7` (`-`)** (`BUCK #2` is already tuned to `5.155 V`).
+   * On the lab laptop, copy `Firmware/Shared/Secrets.example.h` → `Firmware/Shared/Secrets.h` (gitignored) and fill in Blynk (`TMPL6NDr72_wn`) + Wi-Fi credentials (`Redmi Note 13`, `HikariAkiraaa`, or lab 2.4 GHz Wi-Fi) before any re-upload.
+   * Verify zero brownouts during full 6WD driving + 4WS turns on the floor (`VIN` battery-only).
+2. **Flash & Mount `ESP32-CAM` (`rover_cam` — Phase 5):**
+   * Flash `rover_cam` at the lab via micro-USB cable (`pio run -e rover_cam -t upload --upload-port COMx`), verify live MJPEG stream (auto-connects via Multi-WiFi Ch 1–13 or falls back to SoftAP `MarsRover-Mastcam` / `marsrover123`), mount inside Mastcam-Z head, and connect `5V`/`GND` to Row `11` / Row `7`.
+3. **Final Chassis Mounting (Phase 6):**
+   * Stick down battery (Velcro) and boards (foam tape) neatly inside the PVC box. *(Remember: Rover demo is primary priority; drone retrofit is optional/deferred until Rover is 100% demo-ready.)*
+4. **Optional Stretch — Drone Retrofit & Autonomous Landing:**
    * Solder `VL53L0X` + `940 nm` IR LED NPN booster onto `Drone ESP32-C3` (verify `≤ 65 g`), flash `Drone_ESP32_C3_FCU`, pair ESP-NOW MAC with `ESP32 #2`, run `CAL` IR center calibration, tethered flight test, and full autonomous Face-to-Face landing!

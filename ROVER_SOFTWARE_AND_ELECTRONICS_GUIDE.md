@@ -6,25 +6,28 @@
 
 ---
 
-## 📊 Live Progress Dashboard (Updated 20 Dec 2026)
+## 📊 Live Progress Dashboard (Updated 21 Dec 2026)
 
-### **Rover Electronics & Software Progress: `~82%` Complete**
-*(Full Project including Drone Retrofit & Autonomous Landing: `~62%` Complete)*
+### **Rover Electronics & Software Progress: `~85%` Complete**
+*(Full Project including Drone Retrofit & Autonomous Landing: `~65%` Complete)*
 
 | Phase | Scope | Status | Progress |
 | :--- | :--- | :---: | :---: |
 | **Phase 1** | Power Tree (`2S 18650` + DC Barrel Jack + `KCD1-101` + `L298N` + Dual `LM2596`) | ✅ Done | **100%** |
 | **Phase 2** | `6×` Yellow TT Motors wired to `L298N OUT1–OUT4` & spin-verified (`bench_wheel_seq`) | ✅ Done | **100%** |
 | **Phase 3** | Green Perfboard (`Row 15`, `Row 11`, `Row 7` beep-verified) + `ESP32 #1` + `6× SG90` verified (`bench_servo_test`) | ✅ Done | **100%** |
-| **Phase 4** | `ESP32 #2` + `4×` 940 nm IR Photodiodes (`4.7 kΩ`) + Omron `V-156-1C25` + UART | ✅ Done | **100%** |
-| **Phase 5** | `ESP32-CAM` Mastcam-Z (`rover_cam`) flash, test & mount *(Wi-Fi credentials already set!)* | ⏳ Pending | **0%** |
+| **Phase 4** | `ESP32 #2` + `4×` 940 nm IR Photodiodes (`4.7 kΩ`) + Omron `V-156-1C25` + UART (`bench_ir_cal` passed & `rover_esp32_2` flashed) | ✅ Done | **100%** |
+| **Phase 5** | `ESP32-CAM` Mastcam-Z (`rover_cam`) flash, test & mount *(Multi-WiFi Ch 1–13 ready!)* | ⏳ Pending | **0%** |
 | **Phase 6** | Neatly mount battery (Velcro) & boards (foam tape) inside PVC chassis box | ⏳ Pending | **0%** |
-| **Phase 7** | PlatformIO (`pio`) + Blynk Live RC + Anti-Brownout Tuning | 🔄 **In Progress** | **75%** |
+| **Phase 7** | PlatformIO (`pio`) + Multi-WiFi Blynk Live RC + Anti-Brownout Tuning | 🔄 **In Progress** | **85%** |
 
 ### 🔥 What We Are Doing RIGHT NOW
-1. **Verified Working ✅:** All `6×` TT motors, all `6×` `SG90` servos, and live **Blynk IoT** control (`TMPL6NDr72_wn` on `Redmi Note 13` 2.4 GHz WPA2 hotspot) are **working**! *(Fixed a dead bottom-right `GND` header pin on the NodeMCU ESP-32S clone by moving `ESP1 GND` to a USB-shell beep-verified `GND` pin.)*
-2. **Anti-Brownout Firmware Compiled ✅:** `rover_esp32_1` is updated & compiled (`0 errors`) with `WiFi.setSleep(false)`, change-driven `2000 ms` telemetry, `75%` max motor PWM, smooth servo slew (`4°/20 ms`), and turn throttle scaling (`0.72`).
-3. **Immediate Next Action:** Upload the updated `rover_esp32_1` (`--upload-port COM4`), charge `2S 18650` to `8.2–8.4 V`, add a `470–1000 µF` cap across **Row `11` (`+`) & Row `7` (`-`)**, and tune **`BUCK #2`** to **`5.15 V`** → confirm rock-solid driving + turning on battery!
+1. **Verified Working ✅:** All `6×` TT motors, all `6×` `SG90` servos, `ESP32 #2` (`4× IR` + `GPIO 25` Omron ISR), and live **Blynk IoT** (`TMPL6NDr72_wn`) are **working**! *(Fixed dead `GND` header pin on clone ESP32 #1 and dead `L298N` onboard 5V regulator by feeding `L298N +5V` from Row `11` with `5V-EN` removed.)*
+2. **Multi-WiFi (Ch 1–13) + `Secrets.h` Ready ✅:** Both `rover_esp32_1` and `rover_cam` now support **Multi-WiFi (`<WiFiMulti.h>`, up to 3+ SSIDs via gitignored `Firmware/Shared/Secrets.h`)** + **Indonesia regulatory domain (`"ID"`, Ch 1–13)** so Android hotspots hopping to Ch 12/13 (e.g. `HikariAkiraaa`) connect reliably! Verified live on `ESP32 #1` (`Ready`, `40 ms` ping).
+3. **Immediate Next Action (Lab Day — 21 Dec):**
+   * **Replace/charge the dead `3.1 V` `18650` cell** (measured `4.0 V` + `3.1 V` after 2 h charge → caused battery-only `VIN` brownout!) so BOTH cells measure **`4.1–4.2 V`** (`8.2–8.4 V` total).
+   * Verify **`470–1000 µF` cap** across **Row `11` (`+`) & Row `7` (`-`)** (`BUCK #2` already tuned to **`5.155 V`**).
+   * Flash **`ESP32-CAM`** (`rover_cam`) at lab via micro-USB, mount inside Mastcam-Z head, secure boards/battery in PVC box, and run full floor drive test!
 
 ### 🗺️ Remainder of Work to Finish the Entire Project
 1. **Rover Finalization (~18% remaining on Rover):**
@@ -111,7 +114,7 @@ Course requirement: **≥ 6 practicum modules** applied + FreeRTOS + multi-devic
 
 ### ⚠️ 4 Golden Rules
 1. **NEVER connect any ESP32, ESP32-CAM, or SG90 before verifying BOTH `LM2596` outputs at `5.00 V`** (already done ✅).
-2. **Leave `L298N` `+5V` blue screw terminal EMPTY.**
+2. **L298N `+5V` note (Hardware Update 19 Dec):** On this physical Rover unit, the `L298N` onboard `78M05` regulator failed (`-0.5 V`), so `5V-EN` jumper was **removed** and `L298N +5V` is intentionally supplied from **Row `11` (`BUCK #2`, `5.155 V`)**. *(Only keep `+5V` empty on a fresh L298N whose onboard 5V regulator is working.)*
 3. **NEVER plug USB into an ESP32 while its `5V` (`VIN`) wire from Row `11` is plugged in.** Always flip Rover switch **OFF (`O`)** and unplug the `5V` wire before connecting USB.
 4. **ALL `GND` wires must share Row `7` (`COMMON GND`).**
 
@@ -136,7 +139,7 @@ Course requirement: **≥ 6 practicum modules** applied + FreeRTOS + multi-devic
 ## Phase 5: Flash & Wire `ESP32-CAM` (Mastcam-Z Live Video)
 
 1. **Flash on your desk first via PlatformIO:**
-   * Open [CamPinConfig.h](file:///d:/College-Files/5th-term/IoT/Finpro/IOT8-MarsRover-Ingenuity/Firmware/Rover_ESP32_CAM_Mastcam/CamPinConfig.h#L22-L23) and set `WIFI_STA_SSID` and `WIFI_STA_PASS` to your **2.4 GHz** Wi-Fi / phone hotspot *(if Wi-Fi isn't found in 10 s, it automatically creates its own hotspot: **`MarsRover-Mastcam`** / **`marsrover123`**!)*.
+   * Copy `Firmware/Shared/Secrets.example.h` → **`Firmware/Shared/Secrets.h`** (gitignored!) and enter your **2.4 GHz** Wi-Fi / phone hotspot SSIDs (`SECRET_WIFI_SSID`, plus optional `SECRET_WIFI_SSID_2` / `_3` — Multi-WiFi with Indonesia Channel 1–13 is built-in! If no listed Wi-Fi is found in 10 s, it automatically creates its own hotspot: **`MarsRover-Mastcam`** / **`marsrover123`**!).
    * Plug in your `ESP32-CAM` (via `ESP32-CAM-MB` or FTDI) and run:
      ```powershell
      cd D:\College-Files\5th-term\IoT\Finpro\IOT8-MarsRover-Ingenuity
@@ -209,7 +212,7 @@ Open `Mars Rover Ingenuity` in the phone app → tap the **Wrench (Edit)** icon:
 
 ### Step 7.3 — Upload `ESP32 #1` via PlatformIO (`rover_esp32_1`)
 1. Check **Rover Switch is OFF (`O`)** and **`ESP32 #1` `5V` wire is UNPLUGGED**.
-2. Edit lines 23–24 of [RoverDriveConfig.h](file:///d:/College-Files/5th-term/IoT/Finpro/IOT8-MarsRover-Ingenuity/Firmware/Rover_ESP32_1_Drive_Blynk/RoverDriveConfig.h#L23-L24) with your **2.4 GHz** Wi-Fi / phone hotspot `WIFI_SSID` and `WIFI_PASS`.
+2. Copy `Firmware/Shared/Secrets.example.h` → **`Firmware/Shared/Secrets.h`** (gitignored!) and fill in Blynk (`TMPL6NDr72_wn` + auth token) and 1–3 **2.4 GHz** Wi-Fi networks (`SECRET_WIFI_SSID`, optional `_2` / `_3`).
 3. Plug USB into **`ESP32 #1`** and run:
    ```powershell
    cd D:\College-Files\5th-term\IoT\Finpro\IOT8-MarsRover-Ingenuity
@@ -256,4 +259,5 @@ Set the Rover on a box/book so **all 6 wheels hang in the air**, turn on your 2.
 | **Servos twitch or don't move** | Missing `GND` link between `BUCK #1` and `ESP32 #1` | Check `ESP32 #1 GND` is plugged into Row `7` (`COMMON GND`). |
 | **IR reading stuck at `4095`** | Photodiode wired backwards (long leg to `3V3`) or room too bright | Check **short/flat leg → `3V3`**; if right, swap `4.7 kΩ` → `2.2 kΩ`. |
 | **IR reading stuck at `0`** | Broken `3V3` wire or missing `4.7 kΩ` resistor | Check continuity on the `3V3` cathode chain and Row `7` resistor leg. |
-| **Blynk stays Offline** | Phone hotspot is **5 GHz** (ESP32 only supports **2.4 GHz**) | Switch hotspot to **2.4 GHz** and double-check `WIFI_SSID` / `WIFI_PASS` & `BLYNK_AUTH_TOKEN`. |
+| **Motors spin on USB, but buzz & reboot ESP32 (~5 s freeze) on `VIN` battery** | Unbalanced/weak `18650` cell (e.g. `4.0 V` + `3.1 V`) collapsing `< 6 V` under load, or missing `470–1000 µF` cap | Measure EACH `18650` cell separately (both MUST be `4.1–4.2 V` → `8.2–8.4 V` total), add `470–1000 µF` cap on Row `11` (`+`) / Row `7` (`-`), keep `BUCK #2` at `5.15 V`, and optionally unplug `ESP32 #2` `5V` for Rover-only demo. |
+| **Blynk stays Offline / hotspot not seen** | Hotspot is **5 GHz**, wrong `Secrets.h`, or hotspot jumped to **Ch 12–13** on older firmware | Switch hotspot to **2.4 GHz**, verify `Firmware/Shared/Secrets.h`, and make sure latest Multi-WiFi firmware (with `"ID"` Ch 1–13 support) is flashed. |
